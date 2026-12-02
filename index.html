@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="One Year">
+<meta name="theme-color" content="#f6f1e7">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>One Year</title>
+<style>
+:root{--paper:#f6f1e7;--card:#fffaf0;--ink:#3a3128;--muted:#9a8f80;--line:#e4dccd;--accent:#6b8f5e;--font:Georgia,'Times New Roman',serif;color-scheme:light}
+[data-theme=night]{--paper:#141a2e;--card:#1d2540;--ink:#ece6d8;--muted:#8890a8;--line:#2c3556;--accent:#9cc28a;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);transition:background .4s,color .4s}
+body{min-height:100vh;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+.muted{color:var(--muted)}
+header{position:sticky;top:0;z-index:5;background:var(--paper);padding:calc(10px + env(safe-area-inset-top)) 18px 10px;display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line)}
+#yearBtn{font-size:30px;letter-spacing:-.5px}
+#countBtn{font-size:14px;color:var(--muted);text-align:right}
+.garden{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px 0;padding:14px 12px}
+.day{position:relative;aspect-ratio:2/3;display:block;border-radius:8px}
+.day svg{width:100%;height:100%;display:block;overflow:visible}
+.day.today{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.day.empty svg{opacity:.3}
+.day[data-m]::before{content:attr(data-m);position:absolute;top:-2px;left:2px;font-size:9px;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
+.day:disabled{cursor:default}
+.grow svg{animation:grow .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes grow{from{transform:scale(.1,0);transform-origin:50% 95%}to{transform:none;transform-origin:50% 95%}}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;align-items:center;padding:10px 20px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--paper) 35%)}
+nav .side{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:var(--muted)}
+#todayBtn{width:66px;height:66px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:34px;line-height:1;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.sheet{position:fixed;inset:0;z-index:10;background:var(--paper);overflow-y:auto;transform:translateY(102%);transition:transform .35s cubic-bezier(.2,.9,.3,1);padding:calc(12px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom))}
+.sheet.open{transform:none}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+.bar button{padding:8px 4px;color:var(--accent);font-size:16px}
+.bar h2{margin:0;font-size:18px;font-weight:normal;text-align:center;flex:1}
+.hero{display:flex;gap:14px;align-items:flex-end;margin:4px 0 16px}
+.hero svg{width:64px;height:96px;flex:none}
+.hero .date{font-size:24px;line-height:1.15}
+.moods{display:flex;justify-content:space-between;gap:6px;margin-bottom:16px}
+.moods button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted);padding:6px 0;border-radius:12px}
+.moods i{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:block}
+.moods button.on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1.5px var(--ink) inset}
+textarea{width:100%;min-height:180px;border:0;background:transparent;resize:none;font-size:18px;line-height:1.55;outline:none}
+.sec{border-top:1px solid var(--line);padding:14px 0}
+.sec h3{margin:0 0 10px;font-size:13px;font-weight:normal;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.photos{display:flex;gap:8px;overflow-x:auto}
+.photos .ph{position:relative;flex:none}
+.photos img{height:110px;border-radius:8px;display:block}
+.photos .x{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:14px}
+.pill{display:inline-flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2px}
+.pill button{padding:5px 10px;border-radius:16px;font-size:13px;text-transform:none;letter-spacing:0;color:var(--muted)}
+.pill button.on{background:var(--ink);color:var(--paper)}
+.btn{display:inline-block;padding:10px 16px;border-radius:22px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.btn.danger{color:#c0533f}
+.btn.rec{background:#c0533f;color:#fff;border-color:#c0533f}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+audio{width:100%;margin-top:8px}
+#pad{width:100%;max-width:340px;aspect-ratio:1;display:block;margin:0 auto;background:var(--card);border:1px dashed var(--line);border-radius:12px;touch-action:none}
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);text-align:left;width:100%}
+.item svg{width:34px;height:51px;flex:none}
+.item .t{flex:1;min-width:0}
+.item .d{font-size:13px;color:var(--muted)}
+.item .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item img{width:48px;height:48px;object-fit:cover;border-radius:6px;flex:none}
+.search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);outline:none;font-size:16px;margin-bottom:6px}
+.set{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);gap:12px}
+.set select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px}
+.toggle{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on{background:var(--accent)}.toggle.on::after{transform:translateX(20px)}
+.overlay{position:fixed;inset:0;z-index:30;background:var(--paper);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+.overlay.open{display:flex}
+.dots{display:flex;gap:14px}.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink)}.dots i.f{background:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+.keys button{width:72px;height:72px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:26px}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#clock{background:var(--paper)}
+#clock svg{width:100%;height:100%;max-height:100vh}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:20px;font-size:14px;z-index:40;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+.note{font-size:13px;color:var(--muted);line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <button id="yearBtn" aria-label="Settings">2026</button>
+  <button id="countBtn"></button>
+</header>
+<main class="garden" id="garden"></main>
+<nav>
+  <button class="side" id="memBtn" aria-label="Memories">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>
+  </button>
+  <button id="todayBtn" aria-label="Today's memory">+</button>
+  <button class="side" id="setBtn" aria-label="Settings">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+  </button>
+</nav>
+
+<section class="sheet" id="ed" aria-label="Memory"></section>
+<section class="sheet" id="mem" aria-label="Memories"></section>
+<section class="sheet" id="settings" aria-label="Settings"></section>
+<div class="overlay" id="lock"></div>
+<div class="overlay" id="clock"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept="image/*" multiple hidden>
+<input type="file" id="importIn" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const pad2 = n => String(n).padStart(2, '0');
+const keyOf = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const dayOfYear = d => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(d.getFullYear(), 0, 1)) / 864e5) + 1;
+const daysIn = y => new Date(y, 1, 29).getMonth() === 1 ? 366 : 365;
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const longDate = k => parseKey(k).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); }
+
+// ---------- moods ----------
+const MOODS = [
+  { n: 'Awful', c: ['#8a8fd6', '#5f64ad'] },
+  { n: 'Low',   c: ['#93bde0', '#5f90bd'] },
+  { n: 'Okay',  c: ['#ecd57e', '#c7a94a'] },
+  { n: 'Good',  c: ['#f5aaa2', '#d97c72'] },
+  { n: 'Great', c: ['#f6905a', '#d0632f'] },
+];
+const NATURAL = [['#f6c9d8', '#d996b0'], ['#fff0a6', '#dcc55a'], ['#cfbdf3', '#9e88d6'], ['#fdfbf5', '#d6cdbc'], ['#f8bd92', '#dc915c'], ['#b9dcf0', '#7fb0cf']];
+
+// ---------- plant drawing: one unique doodle per date ----------
+function plant(k, mood, state, attrs = '') {
+  const wrap = body => `<svg viewBox="0 0 40 60" ${attrs} fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  const ink = 'currentColor', sw = 'stroke="currentColor" stroke-width="1"';
+  if (state === 'future') return wrap(`<circle cx="20" cy="56" r="1.1" fill="${ink}" opacity=".25"/>`);
+  const r = rng(hash(k));
+  const ground = `<path d="M9 57.5 Q20 ${55.8 + r()} 31 57.5" stroke="${ink}" stroke-width=".8" opacity=".45"/>`;
+  if (state === 'seed') return wrap(ground + `<ellipse cx="20" cy="55.6" rx="2.3" ry="1.5" fill="#b8915e" ${sw}/><path d="M20 54.2 q.6 -1.4 1.6 -1.8" stroke="${ink}" stroke-width=".7"/>`);
+  const [p, pd] = mood != null ? MOODS[mood].c : NATURAL[Math.floor(r() * NATURAL.length)];
+  const leaf = '#9cc488', leafD = '#6f9c5c';
+  const type = Math.floor(r() * 10);
+  const h = 22 + r() * 16, tx = 20 + (r() - .5) * 9, ty = 57 - h, cx = 20 + (r() - .5) * 8, cy = 57 - h / 2;
+  const at = t => [(1 - t) ** 2 * 20 + 2 * (1 - t) * t * cx + t * t * tx, (1 - t) ** 2 * 57 + 2 * (1 - t) * t * cy + t * t * ty];
+  let s = ground, stem = true, leaves = true;
+  let head = '';
+  const k2 = .8 + r() * .5;
+  if (type === 0 || type === 9) { // daisy / sunflower
+    const n = type === 9 ? 14 : 6 + Math.floor(r() * 5), R = (type === 9 ? 6.5 : 4.2) * k2;
+    for (let i = 0; i < n; i++) { const a = i / n * 360; head += `<ellipse cx="${tx}" cy="${ty - R * .62}" rx="${R / 3.4}" ry="${R / 1.7}" transform="rotate(${a} ${tx} ${ty})" fill="${p}" ${sw}/>`; }
+    head += `<circle cx="${tx}" cy="${ty}" r="${R * (type === 9 ? .45 : .36)}" fill="${type === 9 ? '#7a5532' : '#f3c64b'}" ${sw}/>`;
+  } else if (type === 1) { // tulip
+    const w = 4.2 * k2;
+    head = `<path d="M${tx - w} ${ty + 1} Q${tx - w - 1} ${ty - 6} ${tx - w / 2} ${ty - 7.5} L${tx} ${ty - 4} L${tx + w / 2} ${ty - 7.5} Q${tx + w + 1} ${ty - 6} ${tx + w} ${ty + 1} Q${tx} ${ty + 4} ${tx - w} ${ty + 1}Z" fill="${p}" ${sw}/><path d="M${tx} ${ty - 4} L${tx} ${ty + 2}" stroke="${pd}" stroke-width=".8"/>`;
+  } else if (type === 2) { // round cluster
+    const n = 5 + Math.floor(r() * 4);
+    for (let i = 0; i < n; i++) head += `<circle cx="${tx + (r() - .5) * 8}" cy="${ty + (r() - .5) * 7}" r="${1.8 + r() * 1.2}" fill="${i % 2 ? p : pd}" ${sw}/>`;
+  } else if (type === 3) { // bell
+    const w = 3.8 * k2;
+    head = `<path d="M${tx - w} ${ty + 6} Q${tx - w} ${ty - 1} ${tx} ${ty - 1} Q${tx + w} ${ty - 1} ${tx + w} ${ty + 6} L${tx + w * .6} ${ty + 4.8} L${tx} ${ty + 6.2} L${tx - w * .6} ${ty + 4.8}Z" fill="${p}" ${sw}/>`;
+  } else if (type === 4) { // star flower
+    const R = 6 * k2; let d = '';
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * .45 : R; d += `${i ? 'L' : 'M'}${(tx + Math.cos(a) * rr).toFixed(2)} ${(ty + Math.sin(a) * rr).toFixed(2)}`; }
+    head = `<path d="${d}Z" fill="${p}" ${sw}/><circle cx="${tx}" cy="${ty}" r="1.3" fill="${pd}"/>`;
+  } else if (type === 5) { // berries
+    for (let i = 0; i < 4; i++) { const bx = tx + (r() - .5) * 12, by = ty + (r() - .2) * 8; head += `<path d="M${tx} ${ty + 3} L${bx} ${by}" stroke="${ink}" stroke-width=".8"/><circle cx="${bx}" cy="${by}" r="${1.6 + r()}" fill="${pd}" ${sw}/>`; }
+  } else if (type === 6) { // lavender spike
+    for (let i = 0; i < 7; i++) { const yy = ty + 6 - i * 2.2, ww = 1.9 - i * .15; head += `<ellipse cx="${tx - ww}" cy="${yy}" rx="${ww}" ry="1.3" fill="${p}" ${sw}/><ellipse cx="${tx + ww}" cy="${yy - 1}" rx="${ww}" ry="1.3" fill="${pd}" ${sw}/>`; }
+  } else if (type === 7) { // grass tuft with buds
+    stem = leaves = false;
+    const n = 4 + Math.floor(r() * 3);
+    for (let i = 0; i < n; i++) { const ex = 20 + (i - n / 2) * 3 + (r() - .5) * 3, ey = 57 - 12 - r() * 18; s += `<path d="M${20 + (i - n / 2)} 57 Q${(20 + ex) / 2 + (r() - .5) * 6} ${(57 + ey) / 2} ${ex} ${ey}" stroke="${ink}" stroke-width="1"/><circle cx="${ex}" cy="${ey}" r="1.7" fill="${i % 2 ? p : pd}" ${sw}/>`; }
+  } else { // mushroom
+    stem = leaves = false;
+    const w = 9 * k2, top = 41 - r() * 10;
+    s += `<path d="M${20 - 2.4} 57 L${20 - 2} ${top + 4} L${20 + 2} ${top + 4} L${20 + 2.4} 57Z" fill="#f4ead4" ${sw}/><path d="M${20 - w} ${top + 5} Q${20 - w} ${top - 6} 20 ${top - 6} Q${20 + w} ${top - 6} ${20 + w} ${top + 5}Z" fill="${p}" ${sw}/>`;
+    for (let i = 0; i < 4; i++) s += `<circle cx="${20 + (r() - .5) * w * 1.4}" cy="${top - 1 + (r() - .5) * 5}" r="${.8 + r() * .7}" fill="#fff" opacity=".85"/>`;
+  }
+  if (stem) s += `<path d="M20 57 Q${cx} ${cy} ${tx} ${ty}" stroke="${ink}" stroke-width="1.2"/>`;
+  if (leaves) {
+    const n = 1 + Math.floor(r() * 3);
+    for (let i = 0; i < n; i++) {
+      const [lx, ly] = at(.25 + r() * .45), side = i % 2 ? 1 : -1, ang = side * (25 + r() * 30);
+      s += `<ellipse cx="${lx + side * 4}" cy="${ly - 1}" rx="4.6" ry="1.9" transform="rotate(${ang} ${lx} ${ly})" fill="${i % 2 ? leaf : leafD}" ${sw}/>`;
+    }
+  }
+  s += head;
+  if (r() < .07) { const bx = 8 + r() * 24, by = 8 + r() * 14; s += `<path d="M${bx} ${by} q-4 -4 -4 1 q0 3 4 0 q4 3 4 0 q0 -5 -4 -1" fill="#fff6c8" ${sw}/>`; }
+  return wrap(s);
+}
+
+// ---------- storage (IndexedDB, stays on this device) ----------
+let db;
+function openDB() { return new Promise((res, rej) => { const q = indexedDB.open('oneyear', 1); q.onupgradeneeded = () => { q.result.createObjectStore('entries', { keyPath: 'date' }); q.result.createObjectStore('kv'); }; q.onsuccess = () => res(db = q.result); q.onerror = () => rej(q.error); }); }
+function tx(store, mode, fn) { return new Promise((res, rej) => { const t = db.transaction(store, mode); const r = fn(t.objectStore(store)); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }); }
+const dbAll = () => tx('entries', 'readonly', s => s.getAll());
+const dbPut = e => tx('entries', 'readwrite', s => s.put(e));
+const dbDel = k => tx('entries', 'readwrite', s => s.delete(k));
+const kvGet = k => tx('kv', 'readonly', s => s.get(k));
+const kvSet = (k, v) => tx('kv', 'readwrite', s => s.put(v, k));
+
+const E = new Map(); // date -> entry
+let set = { theme: 'auto', font: 'serif', seeds: true, count: 'passed', pin: null };
+let year = new Date().getFullYear();
+const FONTS = { serif: "Georgia,'Times New Roman',serif", sans: "-apple-system,system-ui,'Segoe UI',sans-serif", hand: "'Bradley Hand','Chalkboard SE','Segoe Print','Comic Sans MS',cursive", mono: "'Courier New',ui-monospace,monospace" };
+const saveSet = () => kvSet('settings', set);
+
+function applyLook() {
+  const night = set.theme === 'night' || (set.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = night ? 'night' : 'day';
+  document.documentElement.style.setProperty('--font', FONTS[set.font]);
+  document.querySelector('meta[name=theme-color]').content = night ? '#141a2e' : '#f6f1e7';
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyLook);
+
+// ---------- garden ----------
+const today = () => keyOf(new Date());
+const hasContent = e => e && (e.text?.trim() || e.mood != null || e.photos?.length || e.audio || e.doodle?.length);
+
+function renderGarden(growKey) {
+  const n = daysIn(year), t = today();
+  $('#yearBtn').textContent = year;
+  let html = '';
+  for (let i = 0; i < n; i++) {
+    const d = new Date(year, 0, 1 + i), k = keyOf(d), e = E.get(k);
+    const state = k > t ? 'future' : e ? 'plant' : set.seeds ? 'seed' : 'plant';
+    const cls = ['day', k === t && 'today', !e && state === 'plant' && 'empty', k === growKey && 'grow'].filter(Boolean).join(' ');
+    html += `<button class="${cls}" data-k="${k}"${d.getDate() === 1 ? ` data-m="${MONTHS[d.getMonth()]}"` : ''}${state === 'future' ? ' disabled' : ''} aria-label="${d.toDateString()}${e ? ', has memory' : ''}">${plant(k, e?.mood ?? null, state)}</button>`;
+  }
+  $('#garden').innerHTML = html;
+  renderCount();
+}
+function renderCount() {
+  const n = daysIn(year), now = new Date(), cy = now.getFullYear();
+  const passed = year < cy ? n : year > cy ? 0 : dayOfYear(now);
+  const mems = [...E.keys()].filter(k => k.startsWith(year + '-')).length;
+  $('#countBtn').innerHTML = (set.count === 'passed' ? `${passed} days passed` : `${n - passed} days left`) + `<br>${mems} memor${mems === 1 ? 'y' : 'ies'}`;
+}
+$('#countBtn').onclick = () => { set.count = set.count === 'passed' ? 'left' : 'passed'; saveSet(); renderCount(); };
+$('#garden').onclick = e => { const b = e.target.closest('.day'); if (b && !b.disabled) openEditor(b.dataset.k); };
+$('#todayBtn').onclick = () => openEditor(today());
+$('#yearBtn').onclick = $('#setBtn').onclick = openSettings;
+$('#memBtn').onclick = openMemories;
+
+// ---------- sheets ----------
+let urls = [];
+const url = b => { const u = URL.createObjectURL(b); urls.push(u); return u; };
+function openSheet(id) { $(id).classList.add('open'); $(id).scrollTop = 0; }
+function closeSheet(id) { $(id).classList.remove('open'); }
+
+// ---------- editor ----------
+let draft, rec;
+const photoFilter = { v: 'natural' };
+function openEditor(k) {
+  const e = E.get(k);
+  draft = e ? { ...e, photos: [...(e.photos || [])], doodle: [...(e.doodle || [])] } : { date: k, text: '', mood: null, photos: [], audio: null, doodle: [] };
+  renderEditor();
+  openSheet('#ed');
+}
+function renderEditor() {
+  const k = draft.date, exists = E.has(k);
+  $('#ed').innerHTML = `
+  <div class="bar"><button id="edClose">Cancel</button><h2>${parseKey(k).getFullYear()} · day ${dayOfYear(parseKey(k))}</h2><button id="edSave"><b>Done</b></button></div>
+  <div class="hero"><span id="edPlant">${plant(k, draft.mood, 'plant')}</span><div><div class="muted" style="font-size:14px">${k === today() ? 'Today' : ''}</div><div class="date">${longDate(k)}</div></div></div>
+  <div class="moods">${MOODS.map((m, i) => `<button data-mood="${i}" class="${draft.mood === i ? 'on' : ''}"><i style="background:${m.c[0]}"></i>${m.n}</button>`).join('')}</div>
+  <textarea id="edText" placeholder="What happened today?">${esc(draft.text || '')}</textarea>
+  <div class="sec"><h3>Photos <span class="pill" id="filt">${['natural', 'digicam', 'film', 'b&w'].map(f => `<button data-f="${f}" class="${photoFilter.v === f ? 'on' : ''}">${f}</button>`).join('')}</span></h3>
+    <div class="photos">${draft.photos.map((p, i) => `<div class="ph"><img src="${url(p)}" alt=""><button class="x" data-rmph="${i}" aria-label="Remove photo">×</button></div>`).join('')}
+    ${draft.photos.length < 5 ? `<button class="btn" id="addPh" style="height:110px;width:90px">+ photo</button>` : ''}</div></div>
+  <div class="sec"><h3>Voice note</h3><div class="row" id="voice"></div></div>
+  <div class="sec"><h3>Doodle <span class="row"><button class="btn" id="dPlay" style="padding:5px 12px">▶ play</button><button class="btn" id="dClear" style="padding:5px 12px">clear</button></span></h3><canvas id="pad"></canvas></div>
+  <div class="sec row">${exists ? `<button class="btn" id="edShare">Share this day</button><button class="btn danger" id="edDel">Delete</button>` : ''}</div>`;
+  $('#edClose').onclick = closeEditor;
+  $('#edSave').onclick = saveEditor;
+  $('#edText').oninput = e => { draft.text = e.target.value; autosize(e.target); };
+  autosize($('#edText'));
+  $('#ed .moods').onclick = e => { const b = e.target.closest('[data-mood]'); if (!b) return; const m = +b.dataset.mood; draft.mood = draft.mood === m ? null : m; $('#ed .moods').querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.mood === draft.mood)); $('#edPlant').innerHTML = plant(k, draft.mood, 'plant'); };
+  $('#filt').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; photoFilter.v = b.dataset.f; $('#filt').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
+  $('#addPh')?.addEventListener('click', () => $('#fileIn').click());
+  $('#ed .photos').onclick = e => { const b = e.target.closest('[data-rmph]'); if (b) { draft.photos.splice(+b.dataset.rmph, 1); keepText(renderEditor); } };
+  $('#edDel')?.addEventListener('click', async () => { if (!confirm('Delete this memory? This cannot be undone.')) return; await dbDel(k); E.delete(k); closeEditor(); renderGarden(); });
+  $('#edShare')?.addEventListener('click', () => shareDay(draft));
+  renderVoice();
+  setupPad();
+}
+const autosize = t => { t.style.height = 'auto'; t.style.height = Math.max(180, t.scrollHeight) + 'px'; };
+const keepText = fn => { const y = $('#ed').scrollTop; fn(); $('#ed').scrollTop = y; };
+function closeEditor() { stopRec(); closeSheet('#ed'); setTimeout(() => { urls.forEach(URL.revokeObjectURL); urls = []; }, 400); }
+async function saveEditor() {
+  stopRec();
+  const k = draft.date;
+  if (hasContent(draft)) { draft.updated = Date.now(); await dbPut(draft); const isNew = !E.has(k); E.set(k, draft); year = +k.slice(0, 4); closeEditor(); renderGarden(k); toast(isNew ? 'A new plant grew 🌱' : 'Saved'); }
+  else { if (E.has(k)) { await dbDel(k); E.delete(k); } closeEditor(); renderGarden(); }
+}
+
+// photos with looks
+$('#fileIn').onchange = async e => {
+  const files = [...e.target.files].slice(0, 5 - draft.photos.length); e.target.value = '';
+  for (const f of files) { try { draft.photos.push(await processPhoto(f, photoFilter.v)); } catch { toast('Could not read that photo'); } }
+  keepText(renderEditor);
+};
+function loadImg(blob) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(blob); }); }
+async function processPhoto(file, look) {
+  const img = await loadImg(file);
+  const max = look === 'digicam' ? 640 : 1600, sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.round(img.naturalWidth * sc), h = Math.round(img.naturalHeight * sc);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  x.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(img.src);
+  if (look !== 'natural') {
+    const d = x.getImageData(0, 0, w, h), a = d.data, cxm = w / 2, cym = h / 2, md = Math.hypot(cxm, cym);
+    for (let i = 0; i < a.length; i += 4) {
+      let r = a[i], g = a[i + 1], b = a[i + 2];
+      if (look === 'b&w') { let v = .3 * r + .59 * g + .11 * b; v = (v - 128) * 1.2 + 128; r = g = b = v; }
+      else if (look === 'film') { r = r * .92 + 22; g = g * .9 + 16; b = b * .82 + 18; const n = (Math.random() - .5) * 22; r += n; g += n; b += n; const p = i / 4, dist = Math.hypot(p % w - cxm, (p / w | 0) - cym) / md, v = 1 - dist * dist * .45; r *= v; g *= v; b *= v; }
+      else { const l = .3 * r + .59 * g + .11 * b; r = l + (r - l) * 1.35 + 6; g = l + (g - l) * 1.3; b = l + (b - l) * 1.25 + 10; }
+      a[i] = r; a[i + 1] = g; a[i + 2] = b;
+    }
+    x.putImageData(d, 0, 0);
+    if (look === 'digicam') { const t = new Date(), s = `'${String(t.getFullYear()).slice(2)} ${pad2(t.getMonth() + 1)} ${pad2(t.getDate())}`; x.font = `bold ${Math.round(w / 20)}px monospace`; x.fillStyle = '#ff9a2e'; x.textAlign = 'right'; x.shadowColor = 'rgba(255,120,0,.8)'; x.shadowBlur = 4; x.fillText(s, w - w / 22, h - h / 22); }
+  }
+  return new Promise(res => c.toBlob(res, 'image/jpeg', .86));
+}
+
+// voice
+function renderVoice() {
+  const v = $('#voice'); if (!v) return;
+  if (rec) { v.innerHTML = `<button class="btn rec" id="vStop">■ Stop <span id="vT">0:00</span></button>`; $('#vStop').onclick = stopRec; return; }
+  v.innerHTML = draft.audio ? `<audio controls src="${url(draft.audio)}"></audio><button class="btn danger" id="vDel">Remove</button><button class="btn" id="vRec">Re-record</button>` : `<button class="btn" id="vRec">● Record</button>`;
+  $('#vRec').onclick = startRec;
+  $('#vDel')?.addEventListener('click', () => { draft.audio = null; renderVoice(); });
+}
+async function startRec() {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return toast('Voice recording is not available here');
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return toast('Microphone permission was denied'); }
+  const chunks = [], m = new MediaRecorder(stream), t0 = Date.now();
+  rec = { m, stream, timer: setInterval(() => { const s = (Date.now() - t0) / 1000 | 0; const el = $('#vT'); if (el) el.textContent = `${s / 60 | 0}:${pad2(s % 60)}`; }, 250) };
+  m.ondataavailable = e => e.data.size && chunks.push(e.data);
+  m.onstop = () => { stream.getTracks().forEach(t => t.stop()); if (chunks.length) draft.audio = new Blob(chunks, { type: m.mimeType || 'audio/mp4' }); renderVoice(); };
+  m.start(); renderVoice();
+}
+function stopRec() { if (!rec) return; clearInterval(rec.timer); const r = rec; rec = null; if (r.m.state !== 'inactive') r.m.stop(); else r.stream.getTracks().forEach(t => t.stop()); }
+
+// doodle: strokes stored as normalized points, replayed as music
+function setupPad() {
+  const c = $('#pad'), dpr = devicePixelRatio || 1, s = c.clientWidth;
+  c.width = c.height = s * dpr; const x = c.getContext('2d'); x.scale(dpr, dpr);
+  const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink');
+  const drawAll = (upto = Infinity) => { x.clearRect(0, 0, s, s); x.strokeStyle = ink; x.lineWidth = 3; x.lineCap = x.lineJoin = 'round'; let n = 0; for (const st of draft.doodle) { x.beginPath(); st.forEach(([px, py], i) => { if (n++ > upto) return; i ? x.lineTo(px * s, py * s) : x.moveTo(px * s, py * s); }); x.stroke(); } };
+  drawAll(); c._draw = drawAll;
+  let cur = null;
+  const pt = e => { const b = c.getBoundingClientRect(); return [+((e.clientX - b.left) / b.width).toFixed(3), +((e.clientY - b.top) / b.height).toFixed(3)]; };
+  c.onpointerdown = e => { c.setPointerCapture(e.pointerId); cur = [pt(e)]; draft.doodle.push(cur); };
+  c.onpointermove = e => { if (!cur) return; cur.push(pt(e)); drawAll(); };
+  c.onpointerup = c.onpointercancel = () => { if (cur && cur.length > 1) note(1 - cur[cur.length - 1][1], .15); cur = null; };
+  $('#dClear').onclick = () => { draft.doodle = []; drawAll(); };
+  $('#dPlay').onclick = () => playDoodle(draft.doodle, drawAll);
+}
+let actx;
+const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+function note(level, dur = .25, when = 0) {
+  actx ||= new (window.AudioContext || window.webkitAudioContext)();
+  const t = actx.currentTime + when, f = 261.63 * 2 ** (SCALE[Math.max(0, Math.min(10, Math.round(level * 10)))] / 12);
+  const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + .05);
+}
+function playDoodle(strokes, draw) {
+  if (!strokes.length) return toast('Draw something first');
+  const pts = strokes.flat(), step = Math.max(1, Math.round(pts.length / 48));
+  let i = 0;
+  pts.forEach((p, j) => { if (j % step === 0) note(1 - p[1], .3, i++ * .12); });
+  const t0 = performance.now(), total = i * 120;
+  const frame = now => { const f = Math.min(1, (now - t0) / total); draw(f * pts.length); if (f < 1) requestAnimationFrame(frame); };
+  requestAnimationFrame(frame);
+}
+
+// ---------- share a day as an image ----------
+async function shareDay(e) {
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const night = document.documentElement.dataset.theme === 'night', paper = night ? '#141a2e' : '#f6f1e7', ink = night ? '#ece6d8' : '#3a3128';
+  x.fillStyle = paper; x.fillRect(0, 0, W, H);
+  const svg = plant(e.date, e.mood, 'plant', `xmlns="http://www.w3.org/2000/svg" width="240" height="360" style="color:${ink}"`);
+  const pimg = await loadImg(new Blob([svg], { type: 'image/svg+xml' }));
+  let y = 90;
+  const photo = e.photos?.[0] ? await loadImg(e.photos[0]) : null;
+  if (photo) { const ph = 560, pw = Math.min(W - 160, photo.naturalWidth * ph / photo.naturalHeight); x.save(); x.beginPath(); x.roundRect?.((W - pw) / 2, y, pw, ph, 24); x.clip(); x.drawImage(photo, (W - pw) / 2, y, pw, ph); x.restore(); y += ph + 40; }
+  x.drawImage(pimg, 80, y, photo ? 160 : 240, photo ? 240 : 360);
+  const font = getComputedStyle(document.documentElement).getPropertyValue('--font');
+  x.fillStyle = ink; x.font = `56px ${font}`; x.fillText(longDate(e.date), photo ? 280 : 360, y + 120);
+  x.globalAlpha = .6; x.font = `34px ${font}`; x.fillText(`${parseKey(e.date).getFullYear()} · day ${dayOfYear(parseKey(e.date))}${e.mood != null ? ' · ' + MOODS[e.mood].n.toLowerCase() : ''}`, photo ? 280 : 360, y + 175); x.globalAlpha = 1;
+  y += (photo ? 240 : 360) + 50; x.font = `40px ${font}`;
+  const words = (e.text || '').split(/\s+/); let line = '';
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (x.measureText(t).width > W - 160) { if (y > H - 120) { line += '…'; break; } x.fillText(line, 80, y); y += 58; line = w; } else line = t; }
+  if (line && y <= H - 60) x.fillText(line, 80, y);
+  URL.revokeObjectURL(pimg.src); photo && URL.revokeObjectURL(photo.src);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  const file = new File([blob], `one-year-${e.date}.png`, { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch {} }
+  else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+}
+
+// ---------- memories + search ----------
+function openMemories() {
+  $('#mem').innerHTML = `<div class="bar"><span style="width:50px"></span><h2>Memories</h2><button id="memClose">Done</button></div>
+  <input class="search" id="q" type="search" placeholder="Search your memories…" autocomplete="off"><div class="list" id="memList"></div>`;
+  $('#memClose').onclick = () => { closeSheet('#mem'); urls.forEach(URL.revokeObjectURL); urls = []; };
+  $('#q').oninput = renderList; $('#memList').onclick = e => { const b = e.target.closest('[data-k]'); if (b) openEditor(b.dataset.k); };
+  renderList(); openSheet('#mem');
+}
+function renderList() {
+  const words = ($('#q')?.value || '').toLowerCase().split(/\s+/).filter(Boolean);
+  const all = [...E.values()].sort((a, b) => b.date.localeCompare(a.date));
+  const hit = e => { const hay = `${e.text || ''} ${e.mood != null ? MOODS[e.mood].n : ''} ${longDate(e.date)} ${e.date.slice(0, 4)} ${e.photos?.length ? 'photo' : ''} ${e.audio ? 'voice' : ''}`.toLowerCase(); return words.every(w => hay.includes(w)); };
+  const rows = all.filter(hit);
+  $('#memList').innerHTML = rows.length ? rows.map(e => `<button class="item" data-k="${e.date}">${plant(e.date, e.mood, 'plant')}<span class="t"><div class="d">${longDate(e.date)}, ${e.date.slice(0, 4)}${e.audio ? ' · 🎙' : ''}</div><div class="s">${esc((e.text || '').trim().split('\n')[0] || (e.mood != null ? 'Felt ' + MOODS[e.mood].n.toLowerCase() : '…'))}</div></span>${e.photos?.[0] ? `<img src="${url(e.photos[0])}" alt="">` : ''}</button>`).join('')
+    : `<p class="note" style="text-align:center;margin-top:40px">${all.length ? 'No memories match.' : 'Nothing planted yet. Tap + to write today’s memory.'}</p>`;
+}
+
+// ---------- settings ----------
+function openSettings() {
+  const years = [...new Set([new Date().getFullYear(), year, ...[...E.keys()].map(k => +k.slice(0, 4))])].sort();
+  const seg = (name, opts) => `<span class="pill" data-set="${name}">${opts.map(([v, l]) => `<button data-v="${v}" class="${set[name] === v ? 'on' : ''}">${l}</button>`).join('')}</span>`;
+  $('#settings').innerHTML = `<div class="bar"><span style="width:50px"></span><h2>Settings</h2><button id="setClose">Done</button></div>
+  <div class="set"><span>Garden year</span><select id="yearSel">${years.map(y => `<option ${y === year ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
+  <div class="set"><span>Look</span>${seg('theme', [['auto', 'Auto'], ['day', 'Day'], ['night', 'Night']])}</div>
+  <div class="set"><span>Font</span>${seg('font', [['serif', 'Serif'], ['sans', 'Sans'], ['hand', 'Hand'], ['mono', 'Mono']])}</div>
+  <div class="set"><span>Show plants only on days I wrote<div class="note">Other days stay as seeds.</div></span><button class="toggle ${set.seeds ? 'on' : ''}" id="seedT" aria-label="Seeds on empty days"></button></div>
+  <div class="set"><span>Passcode lock</span><button class="btn" id="pinBtn">${set.pin ? 'Turn off' : 'Set passcode'}</button></div>
+  <div class="set"><span>Doodle Clock<div class="note">Turn your phone sideways to see your year as a clock.</div></span><button class="btn" id="clockBtn">Open</button></div>
+  <div class="set"><span>Backup<div class="note">Everything lives only on this device. Export now and then.</div></span><span class="row"><button class="btn" id="expBtn">Export</button><button class="btn" id="impBtn">Import</button></span></div>
+  <p class="note" style="margin-top:18px">Your memories never leave this phone unless you export them. Daily reminders need a server, so set a phone alarm or Shortcuts automation that opens One Year instead.</p>`;
+  $('#setClose').onclick = () => closeSheet('#settings');
+  $('#settings').querySelectorAll('[data-set]').forEach(p => p.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; set[p.dataset.set] = b.dataset.v; p.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); saveSet(); applyLook(); });
+  $('#yearSel').onchange = e => { year = +e.target.value; renderGarden(); };
+  $('#seedT').onclick = e => { set.seeds = !set.seeds; e.currentTarget.classList.toggle('on', set.seeds); saveSet(); renderGarden(); };
+  $('#pinBtn').onclick = async () => {
+    if (set.pin) { const p = await askPin('Enter passcode to turn it off', true); if (p && await sha(p) === set.pin) { set.pin = null; saveSet(); toast('Passcode off'); openSettings(); } return; }
+    const a = await askPin('Choose a 4-digit passcode', true); if (!a) return;
+    const b = await askPin('Enter it again', true); if (!b) return;
+    if (a !== b) return toast('Passcodes did not match');
+    set.pin = await sha(a); saveSet(); toast('Passcode on'); openSettings();
+  };
+  $('#clockBtn').onclick = () => showClock(true);
+  $('#expBtn').onclick = exportAll;
+  $('#impBtn').onclick = () => $('#importIn').click();
+  openSheet('#settings');
+}
+
+// ---------- passcode lock ----------
+// shortcut: passcode hides the UI only; data in IndexedDB is not encrypted. Add WebCrypto encryption if the phone is shared.
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('oneyear:' + s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+function askPin(title, cancellable) {
+  return new Promise(res => {
+    const L = $('#lock'); let v = '';
+    L.innerHTML = `<div style="font-size:20px">${title}</div><div class="dots">${'<i></i>'.repeat(4)}</div><div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join('')}${cancellable ? '<button data-n="c" style="font-size:15px">Cancel</button>' : '<span></span>'}<button data-n="0">0</button><button data-n="d" style="font-size:20px">⌫</button></div>`;
+    L.classList.add('open');
+    const dots = () => L.querySelectorAll('.dots i').forEach((d, i) => d.classList.toggle('f', i < v.length));
+    L.querySelector('.keys').onclick = e => {
+      const n = e.target.closest('[data-n]')?.dataset.n; if (!n) return;
+      if (n === 'c') { L.classList.remove('open'); return res(null); }
+      v = n === 'd' ? v.slice(0, -1) : (v + n).slice(0, 4); dots();
+      if (v.length === 4) setTimeout(() => { L.classList.remove('open'); res(v); }, 120);
+    };
+  });
+}
+async function unlock() {
+  while (set.pin) {
+    const p = await askPin('One Year is locked', false);
+    if (await sha(p) === set.pin) return;
+    navigator.vibrate?.(200);
+  }
+}
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else { if (set.pin && Date.now() - hiddenAt > 60000 && !$('#lock').classList.contains('open')) unlock(); if (keyOf(new Date()) !== lastDay) { lastDay = keyOf(new Date()); renderGarden(); } }
+});
+let lastDay = today();
+
+// ---------- Doodle Clock (landscape) ----------
+let clockTimer;
+function showClock(on) {
+  const C = $('#clock');
+  clearInterval(clockTimer);
+  if (!on) { C.classList.remove('open'); return; }
+  const draw = () => {
+    const now = new Date(), y = now.getFullYear(), n = daysIn(y), td = dayOfYear(now);
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      const d = new Date(y, 0, 1 + i), k = keyOf(d), e = E.get(k), a = i / n * Math.PI * 2 - Math.PI / 2, R = i + 1 === td ? 455 : 430;
+      const px = 500 + Math.cos(a) * R, py = 500 + Math.sin(a) * R, st = i + 1 > td ? 'future' : e ? 'plant' : 'seed';
+      s += `<g transform="rotate(${a * 180 / Math.PI + 90} ${px} ${py})">${plant(k, e?.mood ?? null, st, `x="${px - 10}" y="${py - 30}" width="20" height="30"`)}</g>`;
+      if (d.getDate() === 1) s += `<text x="${500 + Math.cos(a) * 365}" y="${500 + Math.sin(a) * 365 + 6}" text-anchor="middle" font-size="18" fill="currentColor" opacity=".5">${MONTHS[d.getMonth()]}</text>`;
+    }
+    const a = (td - .5) / n * Math.PI * 2 - Math.PI / 2;
+    s += `<line x1="500" y1="500" x2="${500 + Math.cos(a) * 330}" y2="${500 + Math.sin(a) * 330}" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".7"/><circle cx="500" cy="500" r="6" fill="currentColor"/>`;
+    s += `<text x="500" y="455" text-anchor="middle" font-size="96" fill="currentColor">${pad2(now.getHours())}:${pad2(now.getMinutes())}</text><text x="500" y="590" text-anchor="middle" font-size="26" fill="currentColor" opacity=".6">day ${td} of ${n}</text>`;
+    C.innerHTML = `<svg viewBox="0 0 1000 1000" style="color:var(--ink)">${s}</svg>`;
+  };
+  draw(); C.classList.add('open'); clockTimer = setInterval(draw, 15000);
+  C.onclick = () => { if (!landscape.matches) showClock(false); };
+}
+const landscape = matchMedia('(orientation: landscape) and (max-height: 520px)');
+landscape.addEventListener('change', e => showClock(e.matches && !document.querySelector('.sheet.open')));
+
+// ---------- export / import ----------
+const toData = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+const fromData = d => fetch(d).then(r => r.blob());
+async function exportAll() {
+  const out = [];
+  for (const e of E.values()) out.push({ ...e, photos: await Promise.all((e.photos || []).map(toData)), audio: e.audio ? await toData(e.audio) : null });
+  const blob = new Blob([JSON.stringify({ app: 'one-year', version: 1, exported: new Date().toISOString(), entries: out })], { type: 'application/json' });
+  const file = new File([blob], `one-year-backup-${today()}.json`, { type: 'application/json' });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch {} }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('#importIn').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (data.app !== 'one-year' || !Array.isArray(data.entries)) throw 0;
+    let n = 0;
+    for (const x of data.entries) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(x.date)) continue;
+      const entry = { date: x.date, text: String(x.text || ''), mood: Number.isInteger(x.mood) && x.mood >= 0 && x.mood < 5 ? x.mood : null, doodle: Array.isArray(x.doodle) ? x.doodle : [], updated: x.updated || Date.now(),
+        photos: await Promise.all((x.photos || []).slice(0, 5).filter(p => /^data:image\//.test(p)).map(fromData)), audio: /^data:audio\//.test(x.audio || '') ? await fromData(x.audio) : null };
+      await dbPut(entry); E.set(entry.date, entry); n++;
+    }
+    renderGarden(); toast(`Imported ${n} memories`);
+  } catch { toast('That file is not a One Year backup'); }
+};
+
+// ---------- start ----------
+(async () => {
+  await openDB();
+  set = { ...set, ...(await kvGet('settings') || {}) };
+  applyLook();
+  for (const e of await dbAll()) E.set(e.date, e);
+  if (set.pin) await unlock(); // before drawing, so memories never flash on screen
+  renderGarden();
+  $('#garden .today')?.scrollIntoView({ block: 'center' });
+  navigator.storage?.persist?.();
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+  if (landscape.matches) showClock(true);
+})();
+</script>
+</body>
+</html>
